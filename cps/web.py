@@ -51,7 +51,7 @@ from .helper import check_valid_domain, check_email, check_username, \
 from .binary_helper import resolve_binary_path, SUPPORTED_UNRAR_BINARIES
 from .pagination import Pagination
 from .redirect import get_redirect_location
-from .cw_babel import get_available_locale
+from .cw_babel import get_available_locale, get_available_translations, LOCALE_COOKIE
 from .usermanagement import login_required_if_no_ano
 from .kobo_sync_status import remove_synced_book
 from .render_template import render_title_template
@@ -1369,6 +1369,21 @@ def register():
     if feature_support['oauth']:
         register_user_with_oauth()
     return render_title_template('register.html', config=config, title=_("Register"), page="register")
+
+
+@web.route('/locale', methods=['POST'])
+def set_locale():
+    # language switcher: stored in the profile for logged-in users, in a cookie for everybody else
+    locale = request.form.get('locale', '')
+    resp = redirect(get_redirect_location(request.form.get('next', None), "web.index"))
+    if locale not in get_available_translations():
+        return resp
+    if current_user is not None and current_user.is_authenticated and not current_user.is_anonymous:
+        current_user.locale = locale
+        ub.session_commit()
+    else:
+        resp.set_cookie(LOCALE_COOKIE, locale, max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
+    return resp
 
 
 def handle_login_user(user, remember, message, category):

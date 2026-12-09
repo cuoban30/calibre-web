@@ -906,3 +906,12 @@ body > div.container-fluid  {
 .admin-modal .modal-header {
   align-items: center;
 }
+
+.navbar .language-menu {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.navbar .language-menu .dropdown-item {
+  font-size: 14px;
+}

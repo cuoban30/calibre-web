@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {% from theme('modal_dialogs.html') import restrict_modal, delete_book, filechooser_modal, delete_confirm_modal, change_confirm_modal %}
 {% import 'image.html' as image %}
-<html lang="{{ current_user.locale }}">
+<html lang="{{ ui_locale() }}">
   <head>
     <title>{{instance}} | {{title}}</title>
     <meta charset="utf-8">
@@ -26,6 +26,8 @@
     <link href="{{ url_for('static', filename='css/standard.css') }}" rel="stylesheet" media="screen">
     {% if g.theme %}{% for css_file in g.theme.css_files %}
     <link href="{{ url_for('static', filename=css_file) }}" rel="stylesheet" media="screen">
+    {% endfor %}{% for js_file in g.theme.head_js_files %}
+    <script src="{{ url_for('static', filename=js_file) }}"></script>
     {% endfor %}{% endif %}
   </head>
   <body class="{{ page }} {{ bodyClass }}{% if g.theme and g.theme.body_class %} {{ g.theme.body_class }}{% endif %}">
@@ -56,6 +58,36 @@
           </ul>
           {% endif %}
           <ul class="nav navbar-nav navbar-right ms-auto align-items-lg-center" id="main-nav">
+            {% set here = (request.path + "?" + request.query_string.decode("utf-8")).rstrip("?") %}
+            {% if g.theme and g.theme.color_picker %}
+            <li class="nav-item dropdown" id="color-switch">
+              <a class="nav-link dropdown-toggle" href="#" id="top_colors" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{{_('Colors')}}"><i class="bi bi-palette layout-icon" aria-hidden="true"></i> <span class="d-none d-xl-inline">{{_('Colors')}}</span></a>
+              <div class="dropdown-menu dropdown-menu-end color-menu" aria-labelledby="top_colors">
+                <div class="color-menu-head">{{_('Accent Color')}}</div>
+                <div class="color-swatches" id="color-swatches">
+                  <label class="color-swatch color-custom" title="{{_('Custom Color')}}"><input type="color" id="color-custom" value="#d9577e" aria-label="{{_('Custom Color')}}"><i class="bi bi-eyedropper" aria-hidden="true"></i></label>
+                </div>
+                <div class="color-menu-head">{{_('Appearance')}}</div>
+                <div class="btn-group btn-group-sm w-100" role="group" id="color-modes">
+                  <button type="button" class="btn btn-outline-secondary" data-mode="auto"><i class="bi bi-circle-half" aria-hidden="true"></i> {{_('Automatic')}}</button>
+                  <button type="button" class="btn btn-outline-secondary" data-mode="light"><i class="bi bi-sun" aria-hidden="true"></i> {{_('Light')}}</button>
+                  <button type="button" class="btn btn-outline-secondary" data-mode="dark"><i class="bi bi-moon" aria-hidden="true"></i> {{_('Dark')}}</button>
+                </div>
+                <button type="button" class="dropdown-item color-reset" id="color-reset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{_('Reset')}}</button>
+              </div>
+            </li>
+            {% endif %}
+            <li class="nav-item dropdown" id="language-switch">
+              <a class="nav-link dropdown-toggle" href="#" id="top_language" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{_('Language')}}"><i class="bi bi-translate layout-icon" aria-hidden="true"></i> <span class="d-none d-xl-inline">{% for entry in ui_locales() if entry.active %}{{ entry.label }}{% else %}{{_('Language')}}{% endfor %}</span></a>
+              <form class="dropdown-menu dropdown-menu-end language-menu" action="{{ url_for('web.set_locale') }}" method="post" aria-labelledby="top_language">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ here }}">
+                {% for entry in ui_locales() %}
+                {% if not entry.preferred and loop.previtem and loop.previtem.preferred %}<div class="dropdown-divider"></div>{% endif %}
+                <button type="submit" name="locale" value="{{ entry.code }}" lang="{{ entry.code|replace('_', '-') }}" class="dropdown-item{% if entry.active %} active{% endif %}">{{ entry.label }}</button>
+                {% endfor %}
+              </form>
+            </li>
             {% if current_user.is_authenticated or g.allow_anonymous %}
               {% if current_user.role_upload() and g.allow_upload %}
                   <li class="nav-item">

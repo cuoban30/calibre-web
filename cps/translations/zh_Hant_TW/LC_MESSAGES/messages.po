@@ -4816,3 +4816,35 @@ msgstr "此任務將被取消，任務進度將會被儲存。"
 msgid "If this is a scheduled task, it will be re-ran during the next scheduled time."
 msgstr "若為排程任務，將在下一次排程時間再次執行。"
 
+#: cps/themes/standard/templates/layout.html
+msgid "Colors"
+msgstr "配色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Accent Color"
+msgstr "強調色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Custom Color"
+msgstr "自訂顏色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Appearance"
+msgstr "外觀"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Automatic"
+msgstr "跟隨系統"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Reset"
+msgstr "恢復預設"
+
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Show Value of Calibre Column as Badge on Book Covers"
+msgstr "在書籍封面上以角標顯示 Calibre 自訂欄的值"
+
+#: cps/admin.py
+msgid "Invalid Cover Badge Column"
+msgstr "無效的封面角標欄"
+

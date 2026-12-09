@@ -34,6 +34,7 @@ from .cw_login import current_user
 from .clean_html import clean_string as html_clean_string
 
 from . import constants, logger, config, calibre_db, db
+from .cw_babel import get_ui_locales, get_locale
 
 jinjia = Blueprint('jinjia', __name__)
 log = logger.create()
@@ -226,3 +227,13 @@ def clean_string(unsafe_text):
     return html_clean_string(unsafe_text)
 
 
+
+
+@jinjia.app_template_global('ui_locales')
+def ui_locales():
+    return get_ui_locales()
+
+
+@jinjia.app_template_global('ui_locale')
+def ui_locale():
+    return str(get_locale()).replace('_', '-')

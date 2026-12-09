@@ -4816,3 +4816,35 @@ msgstr "这个任务将被取消。此任务所有的更改都将被保存。"
 msgid "If this is a scheduled task, it will be re-ran during the next scheduled time."
 msgstr "如果这是计划任务，则将在下一个计划的时间内重新运行。"
 
+#: cps/themes/standard/templates/layout.html
+msgid "Colors"
+msgstr "配色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Accent Color"
+msgstr "强调色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Custom Color"
+msgstr "自定义颜色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Appearance"
+msgstr "外观"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Automatic"
+msgstr "跟随系统"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Reset"
+msgstr "恢复默认"
+
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Show Value of Calibre Column as Badge on Book Covers"
+msgstr "在书籍封面上以角标显示 Calibre 自定义栏的值"
+
+#: cps/admin.py
+msgid "Invalid Cover Badge Column"
+msgstr "无效的封面角标栏"
+

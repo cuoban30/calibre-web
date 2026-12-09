@@ -4816,3 +4816,35 @@ msgstr "このタスクはキャンセルされます。このタスクによる
 msgid "If this is a scheduled task, it will be re-ran during the next scheduled time."
 msgstr "これがスケジュールタスクの場合、次のスケジュールの時刻にはもう一度実行されます。"
 
+#: cps/themes/standard/templates/layout.html
+msgid "Colors"
+msgstr "配色"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Accent Color"
+msgstr "アクセントカラー"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Custom Color"
+msgstr "カスタムカラー"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Appearance"
+msgstr "外観"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Automatic"
+msgstr "自動"
+
+#: cps/themes/standard/templates/layout.html
+msgid "Reset"
+msgstr "リセット"
+
+#: cps/themes/standard/templates/config_view_edit.html
+msgid "Show Value of Calibre Column as Badge on Book Covers"
+msgstr "Calibre 列の値を表紙にバッジとして表示"
+
+#: cps/admin.py
+msgid "Invalid Cover Badge Column"
+msgstr "表紙バッジの列が無効です"
+
