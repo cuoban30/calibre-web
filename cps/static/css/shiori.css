@@ -1,8 +1,9 @@
 /*
  * Shiori (栞, "bookmark") - a quiet, flat theme for the standard templates.
  * Paper white / ink in light mode, night blue in dark mode (follows the system setting),
- * one sakura accent, monospace for everything that is metadata.
- * Stylesheet only: all rules are scoped to body.shiori.
+ * one accent color, monospace for everything that is metadata.
+ * All rules are scoped to body.shiori. js/shiori.js lets the visitor pick the accent color (--sh-user-accent on
+ * the root element) and force the light or dark mode (data-sh-mode on the root element).
  */
 
 body.shiori {
@@ -13,9 +14,10 @@ body.shiori {
   --sh-ink-soft: #5c6070;
   --sh-muted: #9094a6;
   --sh-line: #e4e4de;
-  --sh-accent: #d9577e;
+  --sh-accent: var(--sh-user-accent, #d9577e);
   --sh-accent-soft: rgba(217, 87, 126, .1);
-  --sh-accent-ink: #ffffff;
+  --sh-accent-soft: color-mix(in srgb, var(--sh-accent) 11%, transparent);
+  --sh-accent-ink: var(--sh-user-accent-ink, #ffffff);
   --sh-link: #4a62b8;
   --sh-shadow: 0 1px 2px rgba(43, 45, 58, .06), 0 4px 12px rgba(43, 45, 58, .06);
   --sh-shadow-up: 0 2px 4px rgba(43, 45, 58, .08), 0 12px 24px rgba(43, 45, 58, .12);
@@ -39,8 +41,9 @@ body.shiori {
   color-scheme: light;
 }
 
+/* dark mode: follows the system unless the visitor forced a mode */
 @media (prefers-color-scheme: dark) {
-  body.shiori {
+  html:not([data-sh-mode="light"]) body.shiori {
     --sh-bg: #1a1b26;
     --sh-surface: #1f2130;
     --sh-surface-2: #262a3d;
@@ -48,14 +51,37 @@ body.shiori {
     --sh-ink-soft: #a0a8cc;
     --sh-muted: #6b7399;
     --sh-line: #2c3047;
-    --sh-accent: #f7768e;
+    --sh-accent: var(--sh-user-accent, #f7768e);
     --sh-accent-soft: rgba(247, 118, 142, .14);
-    --sh-accent-ink: #1a1b26;
+    --sh-accent-soft: color-mix(in srgb, var(--sh-accent) 15%, transparent);
+    --sh-accent-ink: var(--sh-user-accent-ink, #1a1b26);
     --sh-link: #7aa2f7;
     --sh-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px rgba(0, 0, 0, .25);
     --sh-shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 24px rgba(0, 0, 0, .4);
     color-scheme: dark;
   }
+}
+
+html[data-sh-mode="dark"] body.shiori {
+  --sh-bg: #1a1b26;
+  --sh-surface: #1f2130;
+  --sh-surface-2: #262a3d;
+  --sh-ink: #c8cee8;
+  --sh-ink-soft: #a0a8cc;
+  --sh-muted: #6b7399;
+  --sh-line: #2c3047;
+  --sh-accent: var(--sh-user-accent, #f7768e);
+  --sh-accent-soft: rgba(247, 118, 142, .14);
+  --sh-accent-soft: color-mix(in srgb, var(--sh-accent) 15%, transparent);
+  --sh-accent-ink: var(--sh-user-accent-ink, #1a1b26);
+  --sh-link: #7aa2f7;
+  --sh-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px rgba(0, 0, 0, .25);
+  --sh-shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 24px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+html[data-sh-mode="light"] body.shiori {
+  color-scheme: light;
 }
 
 body.shiori ::selection {
@@ -882,18 +908,139 @@ body.shiori .btn-close {
 }
 
 @media (prefers-color-scheme: dark) {
-  body.shiori .btn-close,
-  body.shiori .accordion-button::after,
-  body.shiori .navbar-toggler-icon {
+  html:not([data-sh-mode="light"]) body.shiori .btn-close,
+  html:not([data-sh-mode="light"]) body.shiori .accordion-button::after,
+  html:not([data-sh-mode="light"]) body.shiori .navbar-toggler-icon {
     filter: invert(1) grayscale(1) brightness(1.6);
   }
 
-  body.shiori .container-fluid .book .cover span img,
-  body.shiori .container-fluid .single .cover img {
+  html:not([data-sh-mode="light"]) body.shiori .container-fluid .book .cover span img,
+  html:not([data-sh-mode="light"]) body.shiori .container-fluid .single .cover img {
     filter: brightness(.92);
   }
 
-  body.shiori .container-fluid .book .cover a:hover img {
+  html:not([data-sh-mode="light"]) body.shiori .container-fluid .book .cover a:hover img {
     filter: none;
   }
+}
+
+html[data-sh-mode="dark"] body.shiori .btn-close,
+html[data-sh-mode="dark"] body.shiori .accordion-button::after,
+html[data-sh-mode="dark"] body.shiori .navbar-toggler-icon {
+  filter: invert(1) grayscale(1) brightness(1.6);
+}
+
+html[data-sh-mode="dark"] body.shiori .container-fluid .book .cover span img,
+html[data-sh-mode="dark"] body.shiori .container-fluid .single .cover img {
+  filter: brightness(.92);
+}
+
+html[data-sh-mode="dark"] body.shiori .container-fluid .book .cover a:hover img {
+  filter: none;
+}
+
+/* ---------------------------------------------------------------- color and language menus */
+
+body.shiori .navbar .dropdown-toggle::after {
+  opacity: .5;
+}
+
+body.shiori .navbar .dropdown-menu {
+  margin-top: 6px;
+}
+
+body.shiori .language-menu .dropdown-item.active,
+body.shiori .language-menu .dropdown-item:active {
+  color: var(--sh-accent);
+  font-weight: 600;
+  background-color: var(--sh-accent-soft);
+}
+
+body.shiori .color-menu {
+  min-width: 236px;
+  padding: 14px;
+}
+
+body.shiori .color-menu-head {
+  margin: 0 0 8px;
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+body.shiori .color-menu-head::before {
+  content: "// ";
+}
+
+body.shiori .color-swatches {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+body.shiori .color-swatch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  background: var(--swatch, transparent);
+  border: 0;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  cursor: pointer;
+  transition: transform .12s ease, outline-color .12s ease;
+}
+
+body.shiori .color-swatch:hover {
+  transform: scale(1.12);
+}
+
+body.shiori .color-swatch.active {
+  outline-color: var(--swatch, var(--sh-accent));
+}
+
+body.shiori .color-swatch.color-custom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sh-ink-soft);
+  font-size: 11px;
+  background: var(--swatch, var(--sh-surface-2));
+  overflow: hidden;
+}
+
+body.shiori .color-swatch.color-custom.active {
+  color: #fff;
+}
+
+body.shiori .color-swatch.color-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+body.shiori .color-menu .btn-group {
+  margin-bottom: 10px;
+}
+
+body.shiori .color-menu .btn-group .btn {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+body.shiori .color-menu .color-reset {
+  padding: 5px 8px;
+  color: var(--sh-muted);
+  font-size: 12px;
 }

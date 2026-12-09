@@ -71,8 +71,13 @@ THEMES = (
         "css_files": (
             "css/shiori.css",
         ),
+        # loaded in the document head, applies the colors chosen by the visitor before the page is painted
+        "head_js_files": (
+            "js/shiori.js",
+        ),
         "js_files": (),
         "body_class": "shiori",
+        "color_picker": True,
         "show_home_shortcuts": False,
         "profile_dropdown": False,
         "show_upload_loader": False
