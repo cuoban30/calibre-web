@@ -1,0 +1,13 @@
+.git
+.github
+test
+library
+*.db
+*.log
+*.log.*
+.key
+**/__pycache__
+cps/cache
+venv
+env
+docker-compose.yml

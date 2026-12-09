@@ -1,0 +1,37 @@
+# Calibre-Web with the Shiori theme, cover badges, language switcher and color picker.
+# Source: https://github.com/cuoban30/calibre-web (branch "shiori")
+#
+# Quick start (this file is all you need, the image is built from the repository):
+#
+#   mkdir -p config books
+#   cp /path/to/metadata.db books/        # or point the "books" volume at your Calibre library
+#   sudo chown -R 1000:1000 config books  # both must be writable by PUID:PGID (default 1000:1000)
+#   docker compose up -d --build
+#
+# PUID, PGID, PORT and TZ can be set in a ".env" file next to this file, e.g. PUID=1026.
+#
+# Then open http://<host>:8083 - first login is admin / admin123, change the password.
+# On a fresh install set "Location of Calibre Database" to /books.
+# Admin -> Edit UI Configuration: Theme "Shiori Theme", and choose the column to show
+# as badge on the covers ("Show Value of Calibre Column as Badge on Book Covers").
+#
+# Update to the latest version:  docker compose build --pull --no-cache && docker compose up -d
+#
+# Moving from the linuxserver/calibre-web image: keep your /config and /books volumes,
+# the existing app.db is picked up unchanged.
+
+services:
+  calibre-web:
+    build:
+      context: https://github.com/cuoban30/calibre-web.git#shiori
+    image: calibre-web-shiori:latest
+    container_name: calibre-web
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./config:/config
+      - ./books:/books
+    ports:
+      - "${PORT:-8083}:8083"
+    restart: unless-stopped
