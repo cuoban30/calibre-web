@@ -24,6 +24,7 @@
 
 from markupsafe import escape
 import datetime
+import re
 import mimetypes
 from uuid import uuid4
 
@@ -32,10 +33,13 @@ from flask_babel import format_date
 from .cw_login import current_user
 from .clean_html import clean_string as html_clean_string
 
-from . import constants, logger
+from . import constants, logger, config, calibre_db, db
 
 jinjia = Blueprint('jinjia', __name__)
 log = logger.create()
+
+# color names or hex values only, as the color ends up in a style attribute
+BADGE_COLOR = re.compile(r'^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,30})$')
 
 
 # pagination links in jinja
@@ -145,6 +149,40 @@ def cache_timestamp(rolling_period='month'):
 @jinjia.app_template_filter('last_modified')
 def book_last_modified(book):
     return str(int(book.last_modified.timestamp()))
+
+
+def _cover_badge_colors(column_id):
+    """Colors of an enumeration column as defined in Calibre, cached for the duration of the request"""
+    cache = g.setdefault('cover_badge_colors', {})
+    if column_id not in cache:
+        colors = {}
+        try:
+            column = calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column_id).first()
+            display = column.get_display_dict() if column else {}
+            for value, color in zip(display.get('enum_values') or [], display.get('enum_colors') or []):
+                if color and BADGE_COLOR.match(color):
+                    colors[value] = color
+        except Exception as ex:
+            log.debug("Could not read colors of custom column %s: %s", column_id, ex)
+        cache[column_id] = colors
+    return cache[column_id]
+
+
+# value of the custom column selected as cover badge in the UI configuration
+@jinjia.app_template_filter('cover_badge')
+def cover_badge(book):
+    column_id = config.config_badge_column
+    if not column_id:
+        return None
+    try:
+        values = getattr(book, 'custom_column_' + str(column_id), None)
+        value = values[0].value if values else None
+    except (AttributeError, IndexError, TypeError):
+        return None
+    if value is None or str(value).strip() == "":
+        return None
+    value = str(value)
+    return {'text': value, 'color': _cover_badge_colors(column_id).get(value, "")}
 
 
 @jinjia.app_template_filter('get_cover_srcset')

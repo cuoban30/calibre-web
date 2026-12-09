@@ -9,6 +9,10 @@
         alt="{{ image_alt }}"
         loading="lazy"
     />
+    {%- set badge = book|cover_badge %}
+    {%- if badge %}
+    <span class="cover-value-badge" title="{{ badge.text }}"{% if badge.color %} style="background-color: {{ badge.color }};"{% endif %}>{{ badge.text }}</span>
+    {%- endif %}
 {%- endmacro %}
 
 {% macro series(series, alt=None) -%}

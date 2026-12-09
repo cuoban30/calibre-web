@@ -66,6 +66,15 @@
               </select>
         </div>
         <div class="form-group">
+          <label for="config_badge_column">{{_('Show Value of Calibre Column as Badge on Book Covers')}}</label>
+              <select name="config_badge_column" id="config_badge_column" class="form-control">
+                <option value="0" {% if conf.config_badge_column == 0 %}selected{% endif %}>{{ _('None') }}</option>
+                {%  for badgeColumn in badgeColumns %}
+                <option value="{{ badgeColumn.id }}" {% if badgeColumn.id == conf.config_badge_column %}selected{% endif %}>{{ badgeColumn.name }}</option>
+                {% endfor %}
+              </select>
+        </div>
+        <div class="form-group">
           <label for="config_title_regex">{{_('Regular Expression for Title Sorting')}}</label>
           <input type="text" class="form-control" name="config_title_regex" id="config_title_regex" value="{% if conf.config_title_regex != None %}{{ conf.config_title_regex }}{% endif %}" autocomplete="off">
         </div>

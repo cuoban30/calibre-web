@@ -106,6 +106,10 @@ def admin_required(f):
     return inner
 
 
+# single value custom column types, which can be shown as badge on the book covers
+BADGE_COLUMN_TYPES = ('enumeration', 'text')
+
+
 @admi.before_app_request
 def before_request():
     #try:
@@ -287,10 +291,15 @@ def view_configuration():
         .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all()
     restrict_columns = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'text', db.CustomColumns.mark_for_delete == 0)).all()
+    badge_columns = calibre_db.session.query(db.CustomColumns) \
+        .filter(and_(db.CustomColumns.datatype.in_(BADGE_COLUMN_TYPES),
+                     db.CustomColumns.is_multiple == 0,
+                     db.CustomColumns.mark_for_delete == 0)).all()
     languages = calibre_db.speaking_language()
     translations = get_available_locale()
     return render_title_template("config_view_edit.html", conf=config, readColumns=read_column,
                                  restrictColumns=restrict_columns,
+                                 badgeColumns=badge_columns,
                                  languages=languages,
                                  translations=translations,
                                  title=_("UI Configuration"), page="uiconfig")
@@ -591,6 +600,12 @@ def update_view_configuration():
         log.debug("Invalid Restricted Column")
         return view_configuration()
     _config_int(to_save, "config_restricted_column")
+
+    if not check_valid_badge_column(to_save.get("config_badge_column", "0")):
+        flash(_("Invalid Cover Badge Column"), category="error")
+        log.debug("Invalid Cover Badge Column")
+        return view_configuration()
+    _config_int(to_save, "config_badge_column")
 
     if not themes.is_valid_theme(to_save.get("config_theme", "0")):
         flash(_("Invalid Theme"), category="error")
@@ -1004,6 +1019,16 @@ def check_valid_read_column(column):
     if column != "0":
         if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
           .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all():
+            return False
+    return True
+
+
+def check_valid_badge_column(column):
+    if column != "0":
+        if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
+          .filter(and_(db.CustomColumns.datatype.in_(BADGE_COLUMN_TYPES),
+                       db.CustomColumns.is_multiple == 0,
+                       db.CustomColumns.mark_for_delete == 0)).all():
             return False
     return True
 
@@ -1879,6 +1904,7 @@ def _db_configuration_update_helper():
             config.config_denied_column_value = ""
             config.config_allowed_column_value = ""
             config.config_read_column = 0
+            config.config_badge_column = 0
         _config_string(to_save, "config_calibre_dir")
         calibre_db.update_config(config, config.config_calibre_dir, ub.app_DB_path)
         config.store_calibre_uuid(calibre_db, db.Library_Id)
