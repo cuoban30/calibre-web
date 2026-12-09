@@ -24,8 +24,11 @@
     <link href="{{ url_for('static', filename='css/upload.css') }}" rel="stylesheet" media="screen">
     <link href="{{ url_for('static', filename='css/bootstrap-icons.min.css') }}" rel="stylesheet" media="screen">
     <link href="{{ url_for('static', filename='css/standard.css') }}" rel="stylesheet" media="screen">
+    {% if g.theme %}{% for css_file in g.theme.css_files %}
+    <link href="{{ url_for('static', filename=css_file) }}" rel="stylesheet" media="screen">
+    {% endfor %}{% endif %}
   </head>
-  <body class="{{ page }} {{ bodyClass }}">
+  <body class="{{ page }} {{ bodyClass }}{% if g.theme and g.theme.body_class %} {{ g.theme.body_class }}{% endif %}">
     <!-- Static navbar -->
     <nav class="navbar navbar-default navbar-static-top navbar-expand-md navbar-light bg-body-tertiary border-bottom" role="navigation">
       <div class="container-fluid">

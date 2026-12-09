@@ -60,6 +60,22 @@ THEMES = (
         "show_home_shortcuts": False,
         "profile_dropdown": False,
         "show_upload_loader": False
+    },
+    {
+        # stylesheet only theme, uses the templates of the standard theme
+        "id": 3,
+        "identifier": "shiori",
+        "template_identifier": "standard",
+        "label": "Shiori Theme",
+        "configurable": True,
+        "css_files": (
+            "css/shiori.css",
+        ),
+        "js_files": (),
+        "body_class": "shiori",
+        "show_home_shortcuts": False,
+        "profile_dropdown": False,
+        "show_upload_loader": False
     }
 )
 
@@ -97,7 +113,8 @@ def is_valid_theme(theme_id):
 def get_theme_identifier(theme_id, blueprint_name=None):
     if blueprint_name == "basic":
         return SIMPLE_THEME_IDENTIFIER
-    return get_theme(theme_id)["identifier"]
+    theme = get_theme(theme_id)
+    return theme.get("template_identifier", theme["identifier"])
 
 
 def get_theme_by_identifier(identifier):

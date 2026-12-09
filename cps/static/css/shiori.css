@@ -1,0 +1,899 @@
+/*
+ * Shiori (栞, "bookmark") - a quiet, flat theme for the standard templates.
+ * Paper white / ink in light mode, night blue in dark mode (follows the system setting),
+ * one sakura accent, monospace for everything that is metadata.
+ * Stylesheet only: all rules are scoped to body.shiori.
+ */
+
+body.shiori {
+  --sh-bg: #f7f7f4;
+  --sh-surface: #ffffff;
+  --sh-surface-2: #f0f0ec;
+  --sh-ink: #2b2d3a;
+  --sh-ink-soft: #5c6070;
+  --sh-muted: #9094a6;
+  --sh-line: #e4e4de;
+  --sh-accent: #d9577e;
+  --sh-accent-soft: rgba(217, 87, 126, .1);
+  --sh-accent-ink: #ffffff;
+  --sh-link: #4a62b8;
+  --sh-shadow: 0 1px 2px rgba(43, 45, 58, .06), 0 4px 12px rgba(43, 45, 58, .06);
+  --sh-shadow-up: 0 2px 4px rgba(43, 45, 58, .08), 0 12px 24px rgba(43, 45, 58, .12);
+  --sh-radius: 6px;
+  --sh-sans: "Inter", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+             "Yu Gothic UI", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sh-mono: "JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", ui-monospace, Menlo, Consolas,
+             "Noto Sans Mono CJK SC", "Sarasa Mono SC", monospace;
+
+  --bs-body-bg: var(--sh-bg);
+  --bs-body-color: var(--sh-ink);
+  --bs-border-color: var(--sh-line);
+  --bs-tertiary-bg: var(--sh-surface);
+  --bs-link-color: var(--sh-link);
+  --bs-link-hover-color: var(--sh-accent);
+
+  color: var(--sh-ink);
+  font-family: var(--sh-sans);
+  background-color: var(--sh-bg);
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.shiori {
+    --sh-bg: #1a1b26;
+    --sh-surface: #1f2130;
+    --sh-surface-2: #262a3d;
+    --sh-ink: #c8cee8;
+    --sh-ink-soft: #a0a8cc;
+    --sh-muted: #6b7399;
+    --sh-line: #2c3047;
+    --sh-accent: #f7768e;
+    --sh-accent-soft: rgba(247, 118, 142, .14);
+    --sh-accent-ink: #1a1b26;
+    --sh-link: #7aa2f7;
+    --sh-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px rgba(0, 0, 0, .25);
+    --sh-shadow-up: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 24px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+
+body.shiori ::selection {
+  color: var(--sh-accent-ink);
+  background: var(--sh-accent);
+}
+
+body.shiori * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sh-line) transparent;
+}
+
+/* ---------------------------------------------------------------- text */
+
+body.shiori a {
+  color: var(--sh-link);
+  transition: color .12s ease;
+}
+
+body.shiori a:hover,
+body.shiori a:focus {
+  color: var(--sh-accent);
+  text-decoration: none;
+}
+
+body.shiori h1, body.shiori .h1,
+body.shiori h2, body.shiori .h2,
+body.shiori h3, body.shiori .h3,
+body.shiori h4, body.shiori .h4 {
+  color: var(--sh-ink);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+body.shiori .page-content h2:not(.accordion-header) {
+  margin: 28px 0 18px;
+  font-size: 20px;
+}
+
+/* markdown style heading marker */
+body.shiori .page-content h2:not(.accordion-header)::before,
+body.shiori .page-content h1::before {
+  margin-right: .5em;
+  color: var(--sh-accent);
+  font-family: var(--sh-mono);
+  font-weight: 400;
+  content: "#";
+}
+
+body.shiori .page-content h3 {
+  font-size: 17px;
+}
+
+body.shiori hr {
+  border-color: var(--sh-line);
+  opacity: 1;
+}
+
+body.shiori code,
+body.shiori pre,
+body.shiori kbd {
+  font-family: var(--sh-mono);
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+body.shiori .navbar {
+  min-height: 56px;
+  background-color: var(--sh-surface) !important;
+  border-bottom: 1px solid var(--sh-line) !important;
+  box-shadow: none;
+}
+
+body.shiori .navbar-brand {
+  color: var(--sh-ink) !important;
+  font-family: var(--sh-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-transform: lowercase;
+}
+
+body.shiori .navbar-brand::before {
+  color: var(--sh-accent);
+  font-weight: 400;
+  content: "~/";
+}
+
+body.shiori .navbar .nav-link {
+  color: var(--sh-ink-soft);
+  font-size: 13px;
+  border-radius: var(--sh-radius);
+}
+
+body.shiori .navbar .nav-link:hover,
+body.shiori .navbar .nav-link:focus {
+  color: var(--sh-accent);
+  background: var(--sh-accent-soft);
+}
+
+body.shiori .navbar-toggler {
+  border-color: var(--sh-line);
+}
+
+/* ---------------------------------------------------------------- side navigation */
+
+body.shiori .sidebar-column {
+  padding-top: 8px;
+  border-right: 1px solid var(--sh-line);
+}
+
+body.shiori #scnd-nav .nav-head {
+  margin: 22px 0 8px;
+  padding: 0 12px;
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  border: 0;
+}
+
+body.shiori #scnd-nav .nav-head::before {
+  content: "// ";
+}
+
+body.shiori #scnd-nav li a {
+  display: block;
+  margin: 1px 8px 1px 0;
+  padding: 7px 12px;
+  color: var(--sh-ink-soft);
+  font-size: 13.5px;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--sh-radius) var(--sh-radius) 0;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+body.shiori #scnd-nav li a:hover {
+  color: var(--sh-ink);
+  text-decoration: none;
+  background: var(--sh-surface-2);
+}
+
+body.shiori #scnd-nav li.active a {
+  color: var(--sh-accent);
+  font-weight: 600;
+  background: var(--sh-accent-soft);
+  border-left-color: var(--sh-accent);
+}
+
+body.shiori #scnd-nav .layout-icon {
+  width: 1.4em;
+  margin-right: 8px;
+  opacity: .75;
+}
+
+body.shiori #scnd-nav li.active .layout-icon {
+  opacity: 1;
+}
+
+body.shiori #scnd-nav .create-shelf a {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 12px;
+}
+
+body.shiori #scnd-nav .create-shelf a::before {
+  content: "+ ";
+}
+
+/* ---------------------------------------------------------------- book grid */
+
+body.shiori .container-fluid .book {
+  margin-bottom: 8px;
+}
+
+body.shiori .container-fluid .book .cover span img,
+body.shiori .container-fluid .book .cover span img.bs5-cover-image,
+body.shiori .container-fluid .single .cover img {
+  border: 1px solid var(--sh-line);
+  border-radius: var(--sh-radius);
+  box-shadow: var(--sh-shadow) !important;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+body.shiori .container-fluid .book .cover a:hover img {
+  box-shadow: var(--sh-shadow-up) !important;
+  transform: translateY(-3px);
+}
+
+body.shiori .container-fluid .book .meta {
+  margin-top: 12px;
+  padding-right: 8px;
+}
+
+body.shiori .container-fluid .book .meta .title {
+  color: var(--sh-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+body.shiori .container-fluid .book .meta a:hover .title {
+  color: var(--sh-accent);
+}
+
+body.shiori .container-fluid .book .meta .author,
+body.shiori .container-fluid .book .meta .author a {
+  color: var(--sh-ink-soft);
+  font-size: 12px;
+}
+
+body.shiori .container-fluid .book .meta .series,
+body.shiori .container-fluid .book .meta .series a {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+}
+
+body.shiori .container-fluid .book .meta .author a:hover,
+body.shiori .container-fluid .book .meta .series a:hover {
+  color: var(--sh-accent);
+}
+
+body.shiori .rating,
+body.shiori .rating i {
+  color: var(--sh-accent) !important;
+}
+
+/* badges on the covers */
+body.shiori .cover .badge {
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  color: var(--sh-ink);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--sh-surface);
+  border: 1px solid var(--sh-line);
+  border-radius: 4px;
+}
+
+body.shiori .cover .badge.cover-check-badge {
+  top: auto;
+  bottom: 6px;
+  color: var(--sh-accent-ink);
+  background-color: var(--sh-accent);
+  border-color: transparent;
+}
+
+body.shiori .cover .cover-value-badge {
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+
+body.shiori .cover .img:has(> .badge:not(.cover-check-badge):not(.read)) .cover-value-badge {
+  top: 32px;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+body.shiori .btn {
+  --bs-btn-border-radius: var(--sh-radius);
+  font-size: 13px;
+  box-shadow: none !important;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+
+body.shiori .btn-primary,
+body.shiori .btn-default,
+body.shiori .btn-outline-secondary,
+body.shiori .btn-secondary,
+body.shiori .bootstrap-table .fixed-table-toolbar .btn-secondary {
+  --bs-btn-color: var(--sh-ink-soft);
+  --bs-btn-bg: var(--sh-surface);
+  --bs-btn-border-color: var(--sh-line);
+  --bs-btn-hover-color: var(--sh-accent);
+  --bs-btn-hover-bg: var(--sh-surface);
+  --bs-btn-hover-border-color: var(--sh-accent);
+  --bs-btn-active-color: var(--sh-accent-ink);
+  --bs-btn-active-bg: var(--sh-accent);
+  --bs-btn-active-border-color: var(--sh-accent);
+  --bs-btn-disabled-color: var(--sh-muted);
+  --bs-btn-disabled-bg: var(--sh-surface-2);
+  --bs-btn-disabled-border-color: var(--sh-line);
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+}
+
+body.shiori .btn-primary:is(:hover, :focus),
+body.shiori .btn-default:is(:hover, :focus),
+body.shiori .btn-outline-secondary:is(:hover, :focus),
+body.shiori .btn-secondary:is(:hover, :focus) {
+  color: var(--bs-btn-hover-color);
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+}
+
+body.shiori .btn-primary:is(:active, .active),
+body.shiori .btn-default:is(:active, .active),
+body.shiori .btn-outline-secondary:is(:active, .active),
+body.shiori .btn-secondary:is(:active, .active) {
+  color: var(--bs-btn-active-color);
+  background-color: var(--bs-btn-active-bg);
+  border-color: var(--bs-btn-active-border-color);
+}
+
+/* the one real call to action on a form */
+body.shiori form .btn-primary[type="submit"],
+body.shiori #have_read_cb + label,
+body.shiori .btn-primary.btn-read {
+  --bs-btn-color: var(--sh-accent-ink);
+  --bs-btn-bg: var(--sh-accent);
+  --bs-btn-border-color: var(--sh-accent);
+  --bs-btn-hover-color: var(--sh-accent-ink);
+  --bs-btn-hover-bg: var(--sh-accent);
+  color: var(--sh-accent-ink);
+  background-color: var(--sh-accent);
+  border-color: var(--sh-accent);
+}
+
+body.shiori form .btn-primary[type="submit"]:is(:hover, :focus) {
+  color: var(--sh-accent-ink);
+  filter: brightness(1.08);
+}
+
+body.shiori .btn-danger,
+body.shiori .btn-warning {
+  --bs-btn-color: var(--sh-accent);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--sh-accent);
+  --bs-btn-hover-color: var(--sh-accent-ink);
+  --bs-btn-hover-bg: var(--sh-accent);
+  --bs-btn-hover-border-color: var(--sh-accent);
+}
+
+/* tags, identifiers and similar small pills */
+body.shiori .btn-xs,
+body.shiori .btn-info,
+body.shiori .btn-success {
+  --bs-btn-color: var(--sh-ink-soft);
+  --bs-btn-bg: var(--sh-surface-2);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--sh-accent);
+  --bs-btn-hover-bg: var(--sh-accent-soft);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--sh-accent-ink);
+  --bs-btn-active-bg: var(--sh-accent);
+  --bs-btn-active-border-color: transparent;
+  margin: 0 2px 4px 0;
+  padding: 2px 10px;
+  color: var(--sh-ink-soft);
+  font-size: 12px;
+  background-color: var(--sh-surface-2);
+  border-color: transparent;
+  border-radius: 999px;
+}
+
+body.shiori .btn-xs:hover,
+body.shiori .btn-info:hover,
+body.shiori .btn-success:hover {
+  color: var(--sh-accent);
+  background-color: var(--sh-accent-soft);
+}
+
+body.shiori .identifiers .btn-success {
+  font-family: var(--sh-mono);
+}
+
+/* sort / filter bar */
+body.shiori .filterheader {
+  margin-bottom: 18px;
+}
+
+body.shiori .filterheader .btn {
+  margin: 0 2px 4px 0;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* letter navigation of the list pages */
+body.shiori .btn-toolbar .btn,
+body.shiori #list-button .btn,
+body.shiori .char {
+  font-family: var(--sh-mono);
+}
+
+/* ---------------------------------------------------------------- forms */
+
+body.shiori .form-control,
+body.shiori .form-select,
+body.shiori .input-group-text,
+body.shiori .bootstrap-select > .dropdown-toggle {
+  color: var(--sh-ink);
+  background-color: var(--sh-surface);
+  border-color: var(--sh-line);
+  border-radius: var(--sh-radius);
+  box-shadow: none;
+}
+
+body.shiori .form-control::placeholder {
+  color: var(--sh-muted);
+}
+
+body.shiori .form-control:focus,
+body.shiori .form-select:focus {
+  border-color: var(--sh-accent);
+  box-shadow: 0 0 0 3px var(--sh-accent-soft);
+}
+
+body.shiori .form-group > label {
+  color: var(--sh-ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body.shiori .form-check-input:checked {
+  background-color: var(--sh-accent);
+  border-color: var(--sh-accent);
+}
+
+body.shiori .navbar-form[role="search"] .form-control {
+  min-width: 240px;
+  font-family: var(--sh-mono);
+  font-size: 12.5px;
+  background-color: var(--sh-bg);
+  border-right: 0;
+  border-radius: var(--sh-radius) 0 0 var(--sh-radius);
+}
+
+body.shiori .navbar-form[role="search"] .btn {
+  color: var(--sh-muted);
+  background-color: var(--sh-bg);
+  border-color: var(--sh-line);
+  border-left: 0;
+  border-radius: 0 var(--sh-radius) var(--sh-radius) 0;
+}
+
+body.shiori .navbar-form[role="search"] .btn:hover {
+  color: var(--sh-accent);
+}
+
+/* ---------------------------------------------------------------- surfaces */
+
+body.shiori .modal-content,
+body.shiori .dropdown-menu,
+body.shiori .card,
+body.shiori .accordion-item,
+body.shiori .list-group-item,
+body.shiori .popover,
+body.shiori .well {
+  color: var(--sh-ink);
+  background-color: var(--sh-surface);
+  border-color: var(--sh-line);
+  border-radius: var(--sh-radius);
+}
+
+body.shiori .modal-content {
+  border-radius: 10px;
+  box-shadow: var(--sh-shadow-up);
+}
+
+body.shiori .modal-header,
+body.shiori .modal-footer {
+  border-color: var(--sh-line);
+}
+
+body.shiori .modal-title {
+  font-family: var(--sh-mono);
+  font-size: 13px;
+  color: var(--sh-muted);
+}
+
+body.shiori .dropdown-menu {
+  padding: 4px;
+  box-shadow: var(--sh-shadow);
+}
+
+body.shiori .dropdown-item {
+  color: var(--sh-ink-soft);
+  font-size: 13px;
+  border-radius: 4px;
+}
+
+body.shiori .dropdown-item:hover,
+body.shiori .dropdown-item:focus {
+  color: var(--sh-accent);
+  background-color: var(--sh-accent-soft);
+}
+
+body.shiori .accordion-button {
+  color: var(--sh-ink);
+  background-color: var(--sh-surface);
+  box-shadow: none;
+}
+
+body.shiori .accordion-button:not(.collapsed) {
+  color: var(--sh-accent);
+  background-color: var(--sh-accent-soft);
+}
+
+body.shiori .alert {
+  border-radius: 0;
+  border-width: 0 0 1px;
+}
+
+body.shiori .alert-success,
+body.shiori .alert-info {
+  color: var(--sh-ink);
+  background-color: var(--sh-accent-soft);
+  border-color: var(--sh-line);
+}
+
+body.shiori .alert-danger,
+body.shiori .alert-warning {
+  color: var(--sh-accent-ink);
+  background-color: var(--sh-accent);
+  border-color: var(--sh-accent);
+}
+
+/* ---------------------------------------------------------------- tables and lists */
+
+body.shiori .table {
+  --bs-table-color: var(--sh-ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--sh-line);
+  --bs-table-striped-bg: var(--sh-surface-2);
+  --bs-table-striped-color: var(--sh-ink);
+  --bs-table-hover-bg: var(--sh-accent-soft);
+  --bs-table-hover-color: var(--sh-ink);
+  color: var(--sh-ink);
+  font-size: 13px;
+}
+
+body.shiori .table > thead th {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-bottom-color: var(--sh-line);
+}
+
+body.shiori #list .list-entry-row,
+body.shiori #second .list-entry-row {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--sh-line);
+}
+
+body.shiori #list .list-entry-row:hover,
+body.shiori #second .list-entry-row:hover {
+  background: var(--sh-surface-2);
+}
+
+body.shiori .list-entry-badge .badge,
+body.shiori .badge.bg-secondary {
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-weight: 400;
+  background-color: var(--sh-surface-2) !important;
+  border-radius: 4px;
+}
+
+body.shiori .list-entry-label a {
+  color: var(--sh-ink);
+}
+
+body.shiori .list-entry-label a:hover {
+  color: var(--sh-accent);
+}
+
+/* ---------------------------------------------------------------- pagination */
+
+body.shiori .pagination {
+  gap: 4px;
+  justify-content: center;
+  margin: 28px 0 36px;
+  font-family: var(--sh-mono);
+}
+
+body.shiori .pagination .page-link {
+  min-width: 34px;
+  padding: 5px 10px;
+  color: var(--sh-ink-soft);
+  font-size: 12.5px;
+  text-align: center;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--sh-radius) !important;
+}
+
+body.shiori .pagination .page-link:hover {
+  color: var(--sh-accent);
+  background-color: var(--sh-accent-soft);
+}
+
+body.shiori .pagination .page-item.active .page-link {
+  color: var(--sh-accent-ink);
+  background-color: var(--sh-accent);
+}
+
+body.shiori .pagination .page-item.disabled .page-link {
+  color: var(--sh-muted);
+}
+
+/* ---------------------------------------------------------------- book details */
+
+body.shiori .single .book-meta h2 {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+body.shiori .single .book-meta h2::before {
+  content: none;
+}
+
+body.shiori .single .book-meta .author,
+body.shiori .single .book-meta .author a {
+  color: var(--sh-ink-soft);
+  font-size: 14px;
+}
+
+body.shiori .single .book-meta > p {
+  color: var(--sh-ink-soft);
+  font-size: 13px;
+}
+
+body.shiori .single .real_custom_columns,
+body.shiori .single .publishing-date,
+body.shiori .single .languages,
+body.shiori .single .publishers {
+  margin-bottom: 4px;
+  color: var(--sh-ink-soft);
+  font-family: var(--sh-mono);
+  font-size: 12px;
+}
+
+body.shiori .single .real_custom_columns {
+  padding: 3px 0 3px 10px;
+  border-left: 2px solid var(--sh-line);
+}
+
+body.shiori .single .comments {
+  margin-top: 18px;
+  padding-top: 14px;
+  line-height: 1.85;
+  border-top: 1px solid var(--sh-line);
+}
+
+body.shiori .single .comments h3 {
+  margin-top: 0;
+  color: var(--sh-muted);
+  font-family: var(--sh-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+body.shiori .single .comments h3::before {
+  content: "// ";
+}
+
+body.shiori .label-default,
+body.shiori .label {
+  color: var(--sh-muted);
+}
+
+/* ---------------------------------------------------------------- login */
+
+body.shiori.login .well,
+body.shiori.register .well {
+  padding: 28px;
+  box-shadow: var(--sh-shadow);
+}
+
+/* ---------------------------------------------------------------- small screens */
+
+@media (max-width: 767.98px) {
+  body.shiori .navbar-form[role="search"] .form-control {
+    min-width: 0;
+  }
+
+  body.shiori .page-content h2 {
+    margin-top: 18px;
+  }
+}
+
+/* ---------------------------------------------------------------- list pages */
+
+body.shiori .page-content h1 {
+  margin: 28px 0 18px;
+  font-size: 20px;
+}
+
+body.shiori .page-content h2.accordion-header {
+  margin: 0;
+}
+
+body.shiori .filterheader .btn-group.character {
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: top;
+}
+
+body.shiori .filterheader .btn-group.character > .btn {
+  flex: 0 0 auto;
+  min-width: 30px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: var(--sh-radius) !important;
+}
+
+/* ---------------------------------------------------------------- hard coded colors of the base stylesheets */
+
+body.shiori button,
+body.shiori select,
+body.shiori textarea,
+body.shiori input,
+body.shiori table,
+body.shiori.login .card.login-card,
+body.shiori.login .card.login-card .form-control,
+body.shiori.login .card.login-card .btn,
+body.shiori.login .card.login-card .form-check-label,
+body.shiori.login .card.login-card #remote_login {
+  font-family: var(--sh-sans);
+}
+
+body.shiori.login .card.login-card,
+body.shiori .panel-body,
+body.shiori .config-accordion .accordion-item,
+body.shiori .config-accordion .accordion-body {
+  color: var(--sh-ink);
+  background: var(--sh-surface);
+  border-color: var(--sh-line);
+}
+
+body.shiori.login .card.login-card {
+  border-radius: 10px;
+  box-shadow: var(--sh-shadow);
+}
+
+body.shiori .config-accordion .accordion-button,
+body.shiori .config-accordion .accordion-button:not(.collapsed) {
+  color: var(--sh-ink);
+  font-size: 14px;
+  font-weight: 600;
+  background-color: var(--sh-surface);
+}
+
+body.shiori .config-accordion .accordion-button:not(.collapsed) {
+  color: var(--sh-accent);
+  border-bottom: 1px solid var(--sh-line);
+}
+
+body.shiori .config-accordion .accordion-button .bi-plus-lg {
+  color: var(--sh-muted);
+}
+
+body.shiori .accordion-button::after {
+  opacity: .5;
+}
+
+body.shiori .navbar .btn,
+body.shiori .btn-file input[type=file],
+body.shiori.book_table .bootstrap-table .fixed-table-toolbar .search .input-group .input-group-append > .btn {
+  color: var(--sh-ink-soft);
+  background-color: var(--sh-surface);
+  border-color: var(--sh-line);
+}
+
+body.shiori .navbar .btn:hover {
+  color: var(--sh-accent);
+  border-color: var(--sh-accent);
+}
+
+body.shiori .btn-primary.active,
+body.shiori .btn-outline-secondary:active {
+  color: var(--sh-accent-ink);
+  background-color: var(--sh-accent);
+  border-color: var(--sh-accent);
+}
+
+body.shiori .navigation .create-shelf {
+  margin: 10px 0 18px;
+  text-align: left;
+}
+
+body.shiori .navigation .create-shelf a {
+  padding: 7px 12px;
+  color: var(--sh-muted);
+  background: transparent;
+  border-radius: 0 var(--sh-radius) var(--sh-radius) 0;
+}
+
+body.shiori .navigation .create-shelf a:hover {
+  color: var(--sh-accent);
+  background: var(--sh-accent-soft);
+}
+
+body.shiori .tooltip.bottom .tooltip-inner {
+  color: var(--sh-ink);
+  background-color: var(--sh-surface);
+}
+
+body.shiori .text-muted,
+body.shiori .help-block,
+body.shiori .form-text {
+  color: var(--sh-muted) !important;
+}
+
+body.shiori .btn-close {
+  opacity: .6;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.shiori .btn-close,
+  body.shiori .accordion-button::after,
+  body.shiori .navbar-toggler-icon {
+    filter: invert(1) grayscale(1) brightness(1.6);
+  }
+
+  body.shiori .container-fluid .book .cover span img,
+  body.shiori .container-fluid .single .cover img {
+    filter: brightness(.92);
+  }
+
+  body.shiori .container-fluid .book .cover a:hover img {
+    filter: none;
+  }
+}
