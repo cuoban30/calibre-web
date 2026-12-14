@@ -4848,3 +4848,11 @@ msgstr "Calibre 列の値を表紙にバッジとして表示"
 msgid "Invalid Cover Badge Column"
 msgstr "表紙バッジの列が無効です"
 
+#: cps/opds.py
+msgid "All Books"
+msgstr "すべての本"
+
+#: cps/opds.py
+msgid "%(num)s book"
+msgid_plural "%(num)s books"
+msgstr[0] "%(num)s 冊"

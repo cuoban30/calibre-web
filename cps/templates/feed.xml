@@ -136,6 +136,17 @@
     <link rel="subsection" type="application/atom+xml;profile=opds-catalog" href="{{url_for(folder, book_id=entry.id)}}"/>
   </entry>
   {% endfor %}
+  {% for entry in navelements %}
+  <entry>
+    <title>{{ entry.title }}</title>
+    <id>{{ entry.href }}</id>
+    <updated>{{ current_time }}</updated>
+    <link rel="subsection" type="application/atom+xml;profile=opds-catalog;kind={{ entry.kind }}" href="{{ entry.href }}"/>
+    {% if entry.content %}
+    <content type="text">{{ entry.content }}</content>
+    {% endif %}
+  </entry>
+  {% endfor %}
   {% for entry in letterelements %}
   <entry>
     <title>{{entry['name']}}</title>

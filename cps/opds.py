@@ -23,9 +23,9 @@
 import datetime
 from urllib.parse import unquote_plus
 
-from flask import Blueprint, request, render_template, make_response, abort, g, jsonify
+from flask import Blueprint, request, render_template, make_response, abort, g, jsonify, url_for
 from flask_babel import get_locale
-from flask_babel import gettext as _
+from flask_babel import gettext as _, ngettext
 
 
 from sqlalchemy.sql.expression import func, text, or_, and_, true
@@ -216,9 +216,75 @@ def feed_publisher(book_id):
 @opds.route("/opds/category")
 @requires_basic_auth_if_no_ano
 def feed_categoryindex():
+    # Tags are listed directly (most books first) instead of an index by first letter, which is useless for
+    # CJK tags. Tags written as "group:value" are collected in a sub folder per group, e.g. "Status:Ongoing".
     if not auth.current_user().check_visibility(constants.SIDEBAR_CATEGORY):
         abort(404)
-    return render_element_index(db.Tags.name, db.books_tags_link, 'opds.feed_letter_category')
+    groups = dict()
+    plain = list()
+    for tag, count in _visible_tags():
+        group, value = _split_tag(tag.name)
+        if group:
+            groups.setdefault(group, []).append((value, tag, count))
+        else:
+            plain.append((tag.name, tag, count))
+    elements = list()
+    for group in sorted(groups, key=lambda x: x.lower()):
+        values = sorted(groups[group], key=lambda x: (-x[2], x[0].lower()))
+        elements.append({'title': group,
+                         'href': url_for('opds.feed_category_group', name=group),
+                         'kind': 'navigation',
+                         'content': ' · '.join(value for value, __, ___ in values[:8])})
+    elements.extend(_tag_element(name, tag, count)
+                    for name, tag, count in sorted(plain, key=lambda x: (-x[2], x[0].lower())))
+    return render_navigation(elements)
+
+
+@opds.route("/opds/category/group/<path:name>")
+@requires_basic_auth_if_no_ano
+def feed_category_group(name):
+    if not auth.current_user().check_visibility(constants.SIDEBAR_CATEGORY):
+        abort(404)
+    values = list()
+    for tag, count in _visible_tags():
+        group, value = _split_tag(tag.name)
+        if group == name:
+            values.append((value, tag, count))
+    if not values:
+        abort(404)
+    return render_navigation([_tag_element(value, tag, count)
+                              for value, tag, count in sorted(values, key=lambda x: (-x[2], x[0].lower()))])
+
+
+@opds.route("/opds/category/<int:book_id>/series")
+@requires_basic_auth_if_no_ano
+def feed_category_series(book_id):
+    # one tag: all its books at once, followed by its series (a series opens with all volumes in order)
+    if not auth.current_user().check_visibility(constants.SIDEBAR_CATEGORY):
+        abort(404)
+    tag = calibre_db.session.query(db.Tags).filter(db.Tags.id == book_id).first()
+    if not tag:
+        abort(404)
+    series = calibre_db.session.query(db.Series, func.count(db.Books.id).label('count'))\
+        .select_from(db.Series).join(db.books_series_link).join(db.Books)\
+        .filter(db.Books.tags.any(db.Tags.id == book_id))\
+        .filter(calibre_db.common_filters())\
+        .group_by(db.Series.id)\
+        .order_by(db.Series.sort).all()
+    if not series:
+        return feed_category(book_id)
+    total = calibre_db.session.query(db.Books)\
+        .filter(db.Books.tags.any(db.Tags.id == book_id))\
+        .filter(calibre_db.common_filters()).count()
+    elements = [{'title': _('All Books'),
+                 'href': url_for('opds.feed_category', book_id=book_id),
+                 'kind': 'acquisition',
+                 'content': _book_count(total)}]
+    elements.extend({'title': entry.name,
+                     'href': url_for('opds.feed_series', book_id=entry.id),
+                     'kind': 'acquisition',
+                     'content': _book_count(count)} for entry, count in series)
+    return render_navigation(elements)
 
 
 @opds.route("/opds/category/letter/<book_id>")
@@ -536,6 +602,46 @@ def feed_search(term):
     else:
         return render_xml_template('feed.xml', searchterm="")
 
+
+
+TAG_GROUP_SEPARATORS = (":", "：")
+
+
+def _split_tag(name):
+    """'Status:Ongoing' -> ('Status', 'Ongoing'), tags without a group -> (None, name)"""
+    for separator in TAG_GROUP_SEPARATORS:
+        if separator in name:
+            group, value = (part.strip() for part in name.split(separator, 1))
+            if group and value:
+                return group, value
+    return None, name
+
+
+def _visible_tags():
+    """All tags of the books the current user may see, with the number of these books"""
+    return calibre_db.session.query(db.Tags, func.count(db.Books.id).label('count'))\
+        .select_from(db.Tags).join(db.books_tags_link).join(db.Books)\
+        .filter(calibre_db.common_filters())\
+        .group_by(db.Tags.id).all()
+
+
+def _book_count(count):
+    return ngettext('%(num)s book', '%(num)s books', count)
+
+
+def _tag_element(title, tag, count):
+    return {'title': title,
+            'href': url_for('opds.feed_category_series', book_id=tag.id),
+            'kind': 'navigation',
+            'content': _book_count(count)}
+
+
+def render_navigation(elements):
+    """Navigation feed of prepared elements (title, href, kind, content), paginated like the other feeds"""
+    off = int(request.args.get("offset") or 0)
+    per_page = int(config.config_books_per_page)
+    pagination = Pagination(off // per_page + 1, per_page, len(elements))
+    return render_xml_template('feed.xml', navelements=elements[off:off + per_page], pagination=pagination)
 
 
 def render_xml_template(*args, **kwargs):

@@ -4848,3 +4848,11 @@ msgstr "在書籍封面上以角標顯示 Calibre 自訂欄的值"
 msgid "Invalid Cover Badge Column"
 msgstr "無效的封面角標欄"
 
+#: cps/opds.py
+msgid "All Books"
+msgstr "全部書籍"
+
+#: cps/opds.py
+msgid "%(num)s book"
+msgid_plural "%(num)s books"
+msgstr[0] "%(num)s 本"
