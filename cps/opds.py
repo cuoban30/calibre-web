@@ -316,9 +316,20 @@ def feed_category(book_id):
 @opds.route("/opds/series")
 @requires_basic_auth_if_no_ano
 def feed_seriesindex():
+    # all series directly (sorted by their sort name) instead of an index by first letter
     if not auth.current_user().check_visibility(constants.SIDEBAR_SERIES):
         abort(404)
-    return render_element_index(db.Series.sort, db.books_series_link, 'opds.feed_letter_series')
+    off = int(request.args.get("offset") or 0)
+    query = calibre_db.session.query(db.Series, func.count(db.Books.id).label('count'))\
+        .select_from(db.Series).join(db.books_series_link).join(db.Books)\
+        .filter(calibre_db.common_filters())\
+        .group_by(db.Series.id)
+    total = query.count()
+    series = query.order_by(db.Series.sort, db.Series.name).offset(off).limit(int(config.config_books_per_page)).all()
+    return render_navigation([{'title': entry.name,
+                               'href': url_for('opds.feed_series', book_id=entry.id),
+                               'kind': 'acquisition',
+                               'content': _book_count(count)} for entry, count in series], total)
 
 
 @opds.route("/opds/series/letter/<book_id>")
@@ -636,12 +647,16 @@ def _tag_element(title, tag, count):
             'content': _book_count(count)}
 
 
-def render_navigation(elements):
-    """Navigation feed of prepared elements (title, href, kind, content), paginated like the other feeds"""
+def render_navigation(elements, total=None):
+    """Navigation feed of prepared elements (title, href, kind, content), paginated like the other feeds.
+    Without total, elements is the complete list; with total, elements is already the requested page."""
     off = int(request.args.get("offset") or 0)
     per_page = int(config.config_books_per_page)
-    pagination = Pagination(off // per_page + 1, per_page, len(elements))
-    return render_xml_template('feed.xml', navelements=elements[off:off + per_page], pagination=pagination)
+    if total is None:
+        total = len(elements)
+        elements = elements[off:off + per_page]
+    pagination = Pagination(off // per_page + 1, per_page, total)
+    return render_xml_template('feed.xml', navelements=elements, pagination=pagination)
 
 
 def render_xml_template(*args, **kwargs):
